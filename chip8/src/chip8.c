@@ -1,7 +1,7 @@
 #include <stdio.h>      // standard input/output library
 #include <string.h>     // string and memory util
 #include <stdlib.h>     // standard library
-#include "chip8.h"      // chip8 header file
+#include "chip8.h"      // chip8 header file'
 
 // Font data — 16 characters, 5 bytes each
 // Each byte is a row of 8 pixels, only upper 4 bits used
@@ -179,16 +179,20 @@ void chip8_cycle(Chip8 *c) {
                     c->V[X] <<= 1;
                     c->V[0xF] = shiftedBit;
                     break;
-                }
             }
-            break;
+        }
+        break;
         case 0x9:
             // 9XY0 - skips if VX != VY
             if (c->V[X] != c->V[Y]) c->pc += 2; 
             break;
         case 0xA:
-            // ANNN — set index register I to NNN
+            // ANNN - set index register I to NNN
             c->I = NNN; 
+            break;
+        case 0xB:
+            // BNNN - jump to address NNN, offset by V0
+            c->pc = NNN + c->V[0];
             break;
         case 0xD:
             // DXYN - draw sprite
@@ -215,6 +219,21 @@ void chip8_cycle(Chip8 *c) {
 
             c->draw_flag = 1;
             break;
+        case 0xE:
+            switch(NN)
+            {
+                case 0x9E:
+                    // EX9E - skip instruction if key V[X] is held down
+                    if (c->keypad[c->V[X]])
+                        c->pc += 2;
+                    break;
+                case 0xA1:
+                    // EXA1 - skip instruction if key V[X] is not held down
+                    if (!c->keypad[c->V[X]])
+                        c->pc += 2;
+                    break;
+            }
+            break;
         case 0xF:
             // FXNN - memory, timers, system fonts, and keypad input
             switch(NN)
@@ -239,18 +258,45 @@ void chip8_cycle(Chip8 *c) {
                     // I = font address for the hex digit in VX
                     c->I = 0x050 + (c->V[X] * 5);
                     break;
-                // case 0x33:
-                //     // V[X] to BCD
-                //     break;
-                // case 0x55:
+                case 0x33:
+                // V[X] to BCD
+                    uint8_t value = c->V[X];
+                    uint8_t hundreds = value / 100;
+                    uint8_t tens     = (value / 10) % 10;
+                    uint8_t ones     = value% 10;
 
-                //     break;
-                // case 0x65:
+                    c->ram[c->I]     = hundreds;
+                    c->ram[c->I + 1] = tens;
+                    c->ram[c->I + 2] = ones;
+                    
+                    break;
+                case 0x55:
+                    for (int i = 0; i <= X; i++)
+                        c->ram[c->I + i] = c->V[i];
+                    break;
+                case 0x65:
+                    for (int i = 0; i <= X; i++)
+                        c->V[i] = c->ram[c->I + i];
+                    break;
+                case 0x0A:
+                    int keyPressed = -1;
+                    for (int i = 0; i < 16; i++)
+                    {
+                        if (c->keypad[i])
+                        {
+                            keyPressed = i;
+                            break;
+                        }
 
-                //     break;
-                // case 0x0A:
+                    }
 
-                //     break;
+                    if (keyPressed == -1)
+                        c->pc -= 2;      // nothing pressed yet. return, try again next cycle
+                    else
+                        c->V[X] = keyPressed;
+
+                    break;
+
             }
             break;
         default:

@@ -14,6 +14,8 @@ public:
 
 protected:
     void paintEvent(QPaintEvent *event) override;   // Qt calls this to redraw
+    void keyPressEvent(QKeyEvent *event) override;
+    void keyReleaseEvent(QKeyEvent *event) override;
 
 private slots:
     void tick();                    // runs one batch of cycles, called by the timer

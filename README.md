@@ -66,8 +66,6 @@ build/flash instructions coming once the hardware is complete.
 
 **In progress / TODO**
 
-- Remaining opcodes
-- Keyboard input
 - Finish keypad: FW, perfboard, pictures, wiring diagram, README flash/build instructions
 - Timers (delay + sound)
 - More menu bar options
@@ -76,11 +74,15 @@ build/flash instructions coming once the hardware is complete.
 
 ## Dependencies
 
-**Linux / WSL (Ubuntu/Debian):**
+**Linux:**
 
 ```sh
+# Debian Based
 sudo apt update
 sudo apt install build-essential cmake qt6-base-dev
+
+# Arch-based
+sudo pacman -S base-devel cmake qt6-base
 ```
 
 **Windows 10/11:**
@@ -98,12 +100,12 @@ pacman -S mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-make ming
 
 ## Build & Run
 
-**Linux / WSL (Ubuntu/Debian):**
+**Linux:**
 
 ```sh
 chmod +x build-linux.sh
 ./build-linux.sh          # Linux build script
-./CHIP-8                  # Run the binary
+./build/CHIP-8            # Run the binary
 ```
 
 **Windows 10/11:**
