@@ -23,6 +23,7 @@ private slots:
 private:
     Chip8 *c;                       // pointer to the emulator state (owned by main)
     QTimer *timer;                  // drives the emulation loop
+    uint8_t hold[64 * 32] = {};     // ticks left to stay lit after a pixel turns off (hides flicker)
 };
 
 #endif

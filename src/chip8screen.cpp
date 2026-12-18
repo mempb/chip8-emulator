@@ -2,9 +2,15 @@
 #include <QPainter>
 #include <QString>
 #include <QKeyEvent>
+#include <cstring>
 
 // how big each CHIP-8 pixel is drawn, in real screen pixels
 static const int SCALE = 10;
+
+// Timer 
+static const int TICK_MS = 1000 / 60;   // 16ms
+static const int CYCLES_PER_TICK = 10;  // about 600 instructions per second
+static const int HOLD_TICKS = 3;        // ticks a pixel stays lit after turning off (hides flicker)
 
 Chip8Screen::Chip8Screen(Chip8 *chip, QWidget *parent) : QWidget(parent), c(chip)
 {
@@ -13,19 +19,42 @@ Chip8Screen::Chip8Screen(Chip8 *chip, QWidget *parent) : QWidget(parent), c(chip
 
     timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, &Chip8Screen::tick);    
-    timer->start(2);                        // fire ~every 2ms → ~500 cycles/sec
+    timer->setTimerType(Qt::PreciseTimer);
+    timer->start(TICK_MS);
 
     setFocusPolicy(Qt::StrongFocus);
 }
 
 void Chip8Screen::tick()
 {
-    chip8_cycle(c);                         // run one instruction
-
-    if (c->draw_flag) {
+    for (int i = 0; i < CYCLES_PER_TICK; i++)
+    {
+        chip8_cycle(c);  // run one instruction
         c->draw_flag = 0;
-        update();                           // ask Qt to repaint (calls paintEvent)
     }
+
+    if (c->delay_timer > 0)
+        c->delay_timer --;
+
+    if (c->sound_timer > 0)
+        c->sound_timer --;
+
+    // lit pixels reload the hold counter, unlit ones count down
+    bool changed = false;
+    for (int i = 0; i < 64 * 32; i++)
+    {
+        bool wasVisible = hold[i] > 0;
+        if (c->display[i])
+            hold[i] = HOLD_TICKS;
+        else if (hold[i] > 0)
+            hold[i]--;
+
+        if (wasVisible != (hold[i] > 0))
+            changed = true;
+    }
+
+    if (changed)
+        update();
 }
 
 void Chip8Screen::paintEvent(QPaintEvent *)
@@ -33,10 +62,9 @@ void Chip8Screen::paintEvent(QPaintEvent *)
     QPainter painter(this);
     painter.fillRect(rect(), Qt::black);    // clear background
 
-    painter.setBrush(Qt::white);
     for (int y = 0; y < 32; y++) {
         for (int x = 0; x < 64; x++) {
-            if (c->display[y * 64 + x]) {
+            if (hold[y * 64 + x] > 0) {
                 painter.fillRect(x * SCALE, y * SCALE, SCALE, SCALE, Qt::white);
             }
         }
@@ -47,9 +75,10 @@ void Chip8Screen::loadRom(const QString &path)
 {
     timer->stop();                          // pause while we swap
     chip8_init(c);                          // reset all state
+    memset(hold, 0, sizeof(hold));          // clear hold buffer so old frame doesn't linger
     chip8_load_rom(c, path.toUtf8().constData());  // QString → C string
     update();                               // clear the old screen
-    timer->start(2);                        // resume
+    timer->start(TICK_MS);                  // resume
 }
 
 static int mapKey(int qtKey)

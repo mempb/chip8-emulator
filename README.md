@@ -6,12 +6,6 @@ CHIP-8 is an interpreted programming language from the 1970s, originally designe
 
 ---
 
-## Repo Structure
-
-- `chip8/` — the emulator (C core + Qt frontend)
-- `docs/` — reference material
-- `roms/` — CHIP-8 ROMS
-
 ## Specs
 
 - **Memory:** 4 KB RAM
@@ -71,7 +65,7 @@ sudo apt install build-essential cmake qt6-base-dev
 sudo pacman -S base-devel cmake qt6-base
 ```
 
-**Windows 10/11:**
+**Windows:**
 
 ```sh
 # in MSYS UCRT64 terminal
@@ -84,7 +78,7 @@ pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x
 
 ## Build & Run
 
-**Linux: (WSL / Ubuntu)**
+**Linux:**
 
 ```sh
 chmod +x build-linux.sh
@@ -92,11 +86,11 @@ chmod +x build-linux.sh
 ./build/CHIP-8            # Run the binary
 ```
 
-**Windows 10/11:**
+**Windows:**
 
 ```sh
 # in MSYS UCRT64 terminal
-cd /c/.../CHIP8-Emu
+cd /c/.../chip8-emulator
 ./build-windows.sh        # Windows build script
 ./build/CHIP-8.exe        # Run the binary
 ```
