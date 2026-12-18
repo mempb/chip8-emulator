@@ -54,7 +54,7 @@ CHIP-8 is an interpreted programming language from the 1970s, originally designe
 
 ---
 
-**IBM Logo ROM**
+**Pong ROM**
 
 ![Pong demo](docs/pong.gif)
 
@@ -83,14 +83,6 @@ roms/       test and sample ROMs
 docs/       screenshots
 build-*.sh  Linux and Windows build scripts
 ```
-
-## TODO
-
-- Sound (beep while the sound timer is non-zero)
-- `FX0A` wait for key release
-- Stack bounds checking
-- Resizable window
-- Hardware keypad (Raspberry Pi Pico, separate companion project)
 
 ---
 
@@ -144,5 +136,3 @@ cd /c/.../chip8-emulator
 - https://tobiasvl.github.io/blog/write-a-chip-8-emulator/
 - http://devernay.free.fr/hacks/chip8/C8TECH10.HTM#0.1
 - https://doc.qt.io/qt-6/
-- https://www.raspberrypi.com/documentation/pico-sdk/
-- https://github.com/hathach/tinyusb
