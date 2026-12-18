@@ -1,4 +1,5 @@
 #include <dirent.h>
+#include <time.h>
 #include <cstdio>
 #include <cstring>
 #include <dirent.h>
@@ -15,6 +16,7 @@ int main(int argc, char *argv[])
     // Chip-8
     Chip8 c;
     chip8_init(&c);
+    srand(time(NULL));
 
     // Qt
     QApplication app(argc, argv);

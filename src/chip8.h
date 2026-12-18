@@ -22,7 +22,7 @@ typedef struct {
 } Chip8;
 
 void chip8_init(Chip8 *c);
-void chip8_load_rom(Chip8 *c, const char *romPath);
+int chip8_load_rom(Chip8 *c, const char *romPath);   // 1 = ok, 0 = failed
 void chip8_cycle(Chip8 *c);
 
 #ifdef __cplusplus

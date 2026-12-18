@@ -10,7 +10,7 @@ class Chip8Screen : public QWidget {
 
 public:
     Chip8Screen(Chip8 *chip, QWidget *parent = nullptr);
-    void loadRom(const QString &path);   // reset + load, called by the menu
+    bool loadRom(const QString &path);   // reset + load, called by the menu
 
 protected:
     void paintEvent(QPaintEvent *event) override;   // Qt calls this to redraw

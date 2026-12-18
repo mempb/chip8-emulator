@@ -38,19 +38,27 @@ void chip8_init(Chip8 *c) {
 }
 
 // open the file, read bytes into RAM starting at 0x200
-void chip8_load_rom(Chip8 *c, const char *romPath) {
+// returns 1 on success, 0 on failure
+int chip8_load_rom(Chip8 *c, const char *romPath) {
     FILE *f = fopen(romPath, "rb"); // open rom, "rb" = read binary
 
     if (f == NULL) { // handle failure
         printf("Failed to open ROM\n");
-        exit(1);
+        return 0;
     }
 
     fseek(f, 0, SEEK_END);                  // seek end of file
     long size = ftell(f);                   // get size before rewind
     rewind(f);                              // seek back to beginning
+    if (size > 4096 - 0x200) 
+    {
+        printf("ROM too large\n");
+        fclose(f);
+        return 0;
+    }
     fread(c->ram + 0x200, 1, size, f);      // read into ram 
     fclose(f);                              // close the file
+    return 1;
 }
 
 // fetch-decode-execute loop
@@ -193,6 +201,10 @@ void chip8_cycle(Chip8 *c) {
         case 0xB:
             // BNNN - jump to address NNN, offset by V0
             c->pc = NNN + c->V[0];
+            break;
+        case 0xC:
+            // CXNN - random AND mask
+            c->V[X] = (rand() % 256) & NN;
             break;
         case 0xD:
             // DXYN - draw sprite

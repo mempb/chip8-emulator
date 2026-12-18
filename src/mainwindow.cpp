@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 #include <QMenuBar>
 #include <QFileDialog>
+#include <QMessageBox>
 
 MainWindow::MainWindow(Chip8 *chip, QWidget *parent)
     : QMainWindow(parent), c(chip)
@@ -21,6 +22,7 @@ void MainWindow::openRom()
         this, "Open ROM", "../ROMs", "CHIP-8 ROMs (*.ch8);;All Files (*)");
 
     if (!path.isEmpty()) {
-        screen->loadRom(path);          // reset + load the picked ROM
+        if (!screen->loadRom(path))     // reset + load the picked ROM
+            QMessageBox::warning(this, "Load failed", "Could not load ROM (missing, or larger than 3584 bytes).");
     }
 }
