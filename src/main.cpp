@@ -1,15 +1,8 @@
-#include <dirent.h>
 #include <time.h>
-#include <cstdio>
-#include <cstring>
-#include <dirent.h>
+#include <cstdlib>
 #include <QApplication>
 #include "chip8.h"
 #include "mainwindow.h"
-
-#define ROM_DIR "../ROMs"
-#define MAX_ROMS 32     // Max roms read, used for array size
-#define MAX_PATH 300    // Max rom path, used for array size
 
 int main(int argc, char *argv[])
 {
@@ -20,7 +13,7 @@ int main(int argc, char *argv[])
 
     // Qt
     QApplication app(argc, argv);
-    MainWindow Chip8Screen(&c);       // widget owns the display + cycle timer
-    Chip8Screen.show();
+    MainWindow window(&c);       // widget owns the display + cycle timer
+    window.show();
     return app.exec();
 }

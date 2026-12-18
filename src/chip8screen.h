@@ -11,6 +11,8 @@ class Chip8Screen : public QWidget {
 public:
     Chip8Screen(Chip8 *chip, QWidget *parent = nullptr);
     bool loadRom(const QString &path);   // reset + load, called by the menu
+    bool reset();                        // reload the current ROM
+    void setPaused(bool paused);         // stop/start the emulation timer
 
 protected:
     void paintEvent(QPaintEvent *event) override;   // Qt calls this to redraw
@@ -22,6 +24,7 @@ private slots:
 
 private:
     Chip8 *c;                       // pointer to the emulator state (owned by main)
+    QString currentRomPath;         // last ROM loaded successfully (for Reset)
     QTimer *timer;                  // drives the emulation loop
     uint8_t hold[64 * 32] = {};     // ticks left to stay lit after a pixel turns off (hides flicker)
 };

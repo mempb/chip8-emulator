@@ -13,9 +13,11 @@ public:
 
 private slots:
     void openRom();                 // File → Open handler
+    void resetRom();                // File → Reset handler
 
 private:
     Chip8Screen *screen;                 // the emulator display (central widget)
+    QAction *pauseAction;                // checkable: checked = paused
     Chip8 *c;
 };
 

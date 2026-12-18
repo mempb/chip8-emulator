@@ -77,9 +77,26 @@ bool Chip8Screen::loadRom(const QString &path)
     chip8_init(c);                          // reset all state
     memset(hold, 0, sizeof(hold));          // clear hold buffer so old frame doesn't linger
     bool ok = chip8_load_rom(c, path.toUtf8().constData());  // QString → C string
+    if (ok)
+        currentRomPath = path;
     update();                               // clear the old screen
     timer->start(TICK_MS);                  // resume
     return ok;
+}
+
+bool Chip8Screen::reset()
+{
+    if (currentRomPath.isEmpty())
+        return false;                       // nothing loaded yet
+    return loadRom(currentRomPath);
+}
+
+void Chip8Screen::setPaused(bool paused)
+{
+    if (paused)
+        timer->stop();
+    else
+        timer->start(TICK_MS);
 }
 
 static int mapKey(int qtKey)
