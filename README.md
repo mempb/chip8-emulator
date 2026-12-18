@@ -1,17 +1,14 @@
 # CHIP-8 Emulator
 
-A CHIP-8 emulator written in C, wrapped in Qt. Built as a learning project to gain low-level C experience, emulation, and to (hopeflly) build up to a larger emulator like a GameBoy.
+A CHIP-8 emulator written in C, wrapped in Qt. Built as a learning project to gain low-level C experience and emulation.
 
 CHIP-8 is an interpreted programming language from the 1970s, originally designed to make game development easier on early microcomputers. It's not a real hardware system, but a virtual machine that runs on top of whatever hardware you have.
-
-It's become the "hello world" of emulator development because it's simple to build but teaches you everything you need to know before tackling other emulators.
 
 ---
 
 ## Repo Structure
 
 - `chip8/` — the emulator (C core + Qt frontend)
-- `keypad/` — optional Pi Pico firmware for a physical CHIP-8 keypad (USB HID)
 - `docs/` — reference material
 - `roms/` — CHIP-8 ROMS
 
@@ -48,16 +45,6 @@ It's become the "hello world" of emulator development because it's simple to bui
 | `ANNN` | Sets index register I = NNN |
 | `DXYN` | Draws sprite at (VX, VY), N bytes tall |
 
-## Hardware Keypad
-
-A physical 4x4 keypad built on perfboard, driven by a Raspberry Pi Pico
-running custom firmware (in `keypad/`). It enumerates as a standard USB
-HID keyboard, so no special driver is needed, the emulator reads it the
-same way it reads a regular keyboard.
-
-**Status:** 8 of 16 buttons wired and mapped (1,2,3,C / 4,5,6,D). Full
-build/flash instructions coming once the hardware is complete.
-
 ---
 
 **IBM Logo ROM**
@@ -66,7 +53,6 @@ build/flash instructions coming once the hardware is complete.
 
 **In progress / TODO**
 
-- Finish keypad: FW, perfboard, pictures, wiring diagram, README flash/build instructions
 - Timers (delay + sound)
 - More menu bar options
 
@@ -87,20 +73,18 @@ sudo pacman -S base-devel cmake qt6-base
 
 **Windows 10/11:**
 
-- Install [MSYS2](https://www.msys2.org/)
-- Open MSYS2 MINGW64
-
 ```sh
-pacman -S mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-make mingw-w64-x86_64-qt6-base
+# in MSYS UCRT64 terminal
+pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-make mingw-w64-ucrt-x86_64-qt6-base
 ```
 
-- Add ``` C:\msys64\mingw64\bin ``` to Windows System PATH
+- Add ``` C:\msys64\ucrt\bin ``` to Windows System PATH
 
 ---
 
 ## Build & Run
 
-**Linux:**
+**Linux: (WSL / Ubuntu)**
 
 ```sh
 chmod +x build-linux.sh
@@ -110,9 +94,8 @@ chmod +x build-linux.sh
 
 **Windows 10/11:**
 
-- Run the following in MSYS2 MINGW64
-
 ```sh
+# in MSYS UCRT64 terminal
 cd /c/.../CHIP8-Emu
 ./build-windows.sh        # Windows build script
 ./build/CHIP-8.exe        # Run the binary
